@@ -108,10 +108,17 @@ Source: https://github.com/voneinem/meeting-recorder, tag `v0.1.0`, commit
 
 ### Why I wrote this app and what it offers over similar apps in F-Droid
 
-<OWNER: write this in your own words (why you wrote it). I have not compared the app with other apps in the
-F-Droid repository, so I do not claim anything here about them. Facts that are true and can be used: the photos are
-placed on the audio timeline; transcription runs on the phone; the meeting folder is open, documented and meant to
-be handed to an AI assistant; recording survives crashes and is repaired on the next start.>
+I wrote it for meetings that are confidential: the recording and its photos should stay on the phone, and the app is
+built so that it cannot leak them. The only network use is the model download that the user starts, and the build
+fails if anything else appears (permission allow-list, network security configuration and a source scan). What it
+offers: photos are placed on the audio timeline at the moment they were taken; the transcription runs on the phone and
+puts the photos in the text; every meeting is an open, documented folder that a person or an AI assistant can read
+without the app; and the recording is crash-safe (what was recorded is repaired on the next start). I have not
+compared it feature by feature with the other recorder apps in the F-Droid repository; if you see an overlap, I am glad
+to hear it.
+
+<!-- OWNER: this passage is a draft written from the project's own documents (constitution, README); adapt it to your
+own words before you paste the description. -->
 
 ## Points I want to raise
 
@@ -124,8 +131,8 @@ be handed to an AI assistant; recording survives crashes and is repaired on the 
   proprietary service. Is that acceptable? If you prefer a label (`NonFreeAssets` or `NonFreeNet`) or an
   import-only variant, tell me which and I will change the recipe or the app. Details:
   specs/004-fdroid-release/r16-decision.md in the source repository.
-* **Age of the project (Quality point 6).** The first commit of the project is from 2026-11-15, so it is only a few
-  days old and does not meet the three-month rule by age; I know of no exception that applies (I maintain no other
+* **Age of the project (Quality point 6).** The first commit of the project is from 2026-11-15, so it is only about a week old
+  and does not meet the three-month rule by age; I know of no exception that applies (I maintain no other
   app on F-Droid and there is no user base yet). I would still like to submit it now to get early feedback on the
   recipe and on the model download. If you prefer to wait until the project is three months old, tell me and I
   will come back then.
@@ -185,6 +192,17 @@ Steps marked **(owner)** use your accounts. Everything else was run in this phas
 | 10 | **(owner)** Open the merge request against `fdroid/fdroiddata` (the GitLab banner after the push, or "Merge requests, New"). Title and description from section 2; tick the template's checklist; keep "Squash commits" enabled. | The merge request is open and labelled "New App". |
 | 11 | **(owner)** Answer the maintainers' questions promptly, using the prepared answers of section 4. | |
 
+### 3b. The same without a local clone: the GitLab web interface (chosen on 2026-11-19)
+
+Used instead of steps 3 to 8 of the table above. The fork is `https://gitlab.com/voneinem/fdroiddata`.
+
+| # | Action in the browser | Expected result |
+|---|-----------------------|-----------------|
+| 1 | Open https://gitlab.com/voneinem/fdroiddata/-/branches/new. Branch name `app.meetingrecorder`, "Create from" `master`, click "Create branch". | The branch exists (the branch list shows it next to `master`). |
+| 2 | Open https://gitlab.com/voneinem/fdroiddata/-/tree/app.meetingrecorder/metadata (check that the branch selector says `app.meetingrecorder`, not `master`). Click the **+** button, "Upload file", choose `/home/voneinem/Projekte/meeting-recorder/specs/004-fdroid-release/contracts/app.meetingrecorder.yml`. Commit message `New app: Meeting Recorder`, target branch `app.meetingrecorder` (not `master`), click "Upload file". Upload the file as it is: its line `UpdateCheckData:` ends with a space that F-Droid's own tool writes. | `metadata/app.meetingrecorder.yml` is on the branch `app.meetingrecorder` and not on `master`. |
+| 3 | Open https://gitlab.com/voneinem/fdroiddata/-/pipelines. A pipeline for the ref `app.meetingrecorder` starts by itself; wait until it finishes (the build job takes several minutes). If GitLab asks for a phone number or a credit card, enter nothing and say so in the merge request. | The pipeline for `app.meetingrecorder` is green; the Reports tab has no unexplained warning. |
+| 4 | Open the merge request: https://gitlab.com/fdroid/fdroiddata/-/merge_requests/new?merge_request%5Bsource_project_id%5D=&merge_request%5Bsource_branch%5D=app.meetingrecorder (or use the "Create merge request" banner after the upload). Source: `voneinem/fdroiddata`, branch `app.meetingrecorder`; target: `fdroid/fdroiddata`, branch `master`. Title `New app: Meeting Recorder`. Description: the text of `/home/voneinem/fdroid-work/merge-request-description.md` (it replaces the two "Abstract" questions of F-Droid's template; keep the template's checklist below it and tick the boxes that are true; leave "Enable Reproducible Builds" and "Setup abi split" unticked, their reasons are in the text). Keep "Squash commits" enabled. | The merge request is open and labelled "New App". |
+
 ## 4. Review checklist: prepared answers
 
 | Maintainer topic | Prepared factual answer | Proof in the repository |
@@ -220,8 +238,9 @@ Steps marked **(owner)** use your accounts. Everything else was run in this phas
 Nothing in this phase pushed, created an account or opened a merge request. These steps are yours:
 
 1. Make the repository public (decided; section 1.0). Sections 1.1 to 1.3 are decided (see above).
-2. Write the one passage of the merge request text that only you can write (why you wrote the app) and check
-   the drafted age statement and the signing reason (both are drafted from your decisions of 2026-11-19).
+2. Read the three drafted passages of the merge request text (why you wrote the app, the age statement, the signing
+   reason) and adapt them to your own words; they are drafted from the project's documents and your decisions of
+   2026-11-19.
 3. Push the branch `main` and the tag `v0.1.0` to `https://github.com/voneinem/meeting-recorder` (section 3, step 1).
 4. Create the GitLab account, fork `fdroiddata`, push the branch `app.meetingrecorder`, open the merge request,
    answer the review.
