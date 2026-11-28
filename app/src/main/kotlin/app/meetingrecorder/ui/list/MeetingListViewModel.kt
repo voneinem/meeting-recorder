@@ -81,15 +81,35 @@ class MeetingListViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    /** Reloads the list from the storage folder (also picks up folders added from outside the app). */
+    /** Increased by every [refresh]; verified photo counts of an older load are dropped. Main thread only. */
+    private var loadGeneration = 0
+
+    /**
+     * Reloads the list from the storage folder (also picks up folders added from outside the app). Two steps
+     * (specs/005-photo-indicator, research R-2): the list appears as fast as before with the photo counts of
+     * `meeting.json`, then the photo files are checked and the counts are corrected where they differ.
+     */
     fun refresh() {
         val saved = preferences.storageTreeUri ?: return
+        val generation = ++loadGeneration
         viewModelScope.launch {
+            val repository = repository(saved.toUri())
             val meetings = withContext(Dispatchers.IO) {
-                runCatching { repository(saved.toUri()).list() }
+                runCatching { repository.list() }
                     .getOrDefault(emptyList())
             }
             _state.value = _state.value.copy(meetings = meetings, loading = false)
+            val verified = withContext(Dispatchers.IO) {
+                runCatching { repository.verifyPhotoCounts(meetings) }.getOrNull()
+            } ?: return@launch
+            if (generation != loadGeneration) return@launch
+            // Only the count is taken over, merged by folder, so nothing else of the current list is undone.
+            val counts = verified.associate { it.folderName to it.photoCount }
+            _state.value = _state.value.copy(
+                meetings = _state.value.meetings.map { entry ->
+                    counts[entry.folderName]?.takeIf { it != entry.photoCount }?.let { entry.copy(photoCount = it) } ?: entry
+                },
+            )
         }
     }
 

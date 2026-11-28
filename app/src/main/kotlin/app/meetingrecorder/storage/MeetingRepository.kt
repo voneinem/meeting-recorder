@@ -2,6 +2,7 @@ package app.meetingrecorder.storage
 
 import android.net.Uri
 import app.meetingrecorder.core.folder.MeetingFolderLayout
+import app.meetingrecorder.core.folder.PhotoCount
 import app.meetingrecorder.core.json.MeetingJson
 import app.meetingrecorder.core.model.MeetingMetadata
 import app.meetingrecorder.core.model.MeetingStatus
@@ -42,6 +43,8 @@ data class MeetingEntry(
     /** Model and language of the latest job, for "Resume", "Start over" and "Retry". */
     val jobModelId: String? = null,
     val jobLanguage: String? = null,
+    /** Photos the user can view when opening the meeting (FR-004); derived on every load, never stored. 0 means no indicator. */
+    val photoCount: Int = 0,
 )
 
 /** The state of `transcript.json`: an unreadable file never shows as an empty transcript (FR-030). */
@@ -81,6 +84,27 @@ class MeetingRepository(
             .filter { it.isDirectory }
             .mapNotNull(::entryOf)
             .sortedByDescending { it.startedAtMs }
+
+    /**
+     * The second step of a list load (specs/005-photo-indicator, research R-2): checks the photo files of the
+     * entries that need it and returns the entries with the verified [MeetingEntry.photoCount] (FR-004, FR-005).
+     * Entries with readable metadata and no listed photos are returned unchanged without a storage call. A failure
+     * for one meeting keeps its listed count. Does blocking storage I/O: call it off the main thread.
+     */
+    fun verifyPhotoCounts(entries: List<MeetingEntry>): List<MeetingEntry> = entries.map { entry ->
+        if (entry.metadataReadable && entry.photoCount == 0) return@map entry
+        runCatching { verifiedPhotoCount(entry) }.getOrNull()?.let { entry.copy(photoCount = it) } ?: entry
+    }
+
+    /** The verified count, or null when the meeting folder is gone (it vanishes from the list on the next load). */
+    private fun verifiedPhotoCount(entry: MeetingEntry): Int? {
+        val children = storage.listChildren(entry.folderUri).takeIf { it.isNotEmpty() } ?: return null
+        val names = children.firstOrNull { it.isDirectory && it.name == MeetingFolderLayout.PHOTOS_DIR }
+            ?.let { dir -> storage.listChildren(dir.uri).filterNot { it.isDirectory }.map { it.name }.toSet() }
+            .orEmpty()
+        val meeting = if (entry.metadataReadable) readMeeting(children) else null
+        return meeting?.let { PhotoCount.viewable(it.photos, names) } ?: PhotoCount.fromFiles(names)
+    }
 
     /** Loads one meeting for playback, or null when the folder or its audio file is gone. */
     fun detail(folderName: String): MeetingDetail? {
@@ -165,6 +189,8 @@ class MeetingRepository(
                 resumable = MeetingEntryStatus.resumable(names, meeting.transcription, live),
                 jobModelId = meeting.transcription?.job?.modelId,
                 jobLanguage = meeting.transcription?.job?.requestedLanguage,
+                // From the metadata already read: no extra storage call, so the list appears as fast as before (SC-003).
+                photoCount = PhotoCount.listed(meeting.photos),
             )
         }
         val audio = children.firstOrNull { it.name == MeetingFolderLayout.AUDIO_FILE }

@@ -41,7 +41,7 @@ import app.meetingrecorder.ui.components.AppButton
 import app.meetingrecorder.ui.components.AppTextButton
 import app.meetingrecorder.ui.theme.statusColors
 
-/** The basic meeting list (FR-026): title, start and duration, newest first. */
+/** The basic meeting list (FR-026): title, start, duration and photo count, newest first. */
 @Composable
 fun MeetingListScreen(
     onOpenMeeting: (String) -> Unit,
@@ -198,6 +198,7 @@ private fun MeetingRow(
             entry.durationMs?.let {
                 Text(text = stringResource(R.string.list_duration, Timeline.format(it)), style = MaterialTheme.typography.bodyMedium)
             }
+            PhotoIndicator(entry.photoCount)
             StatusChip(entry, percent, onStatusAction)
             when {
                 !entry.metadataReadable -> Text(text = stringResource(R.string.list_unreadable), color = MaterialTheme.colorScheme.error)

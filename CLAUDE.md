@@ -3,8 +3,8 @@
 Android app (Kotlin, Jetpack Compose, Material 3, minSdk 30) that records meeting audio and photos
 into open meeting folders and transcribes them on the device. Specification, plan, contracts and tasks
 are in `specs/001-meeting-recording-mvp/` (Phase 1), `specs/002-offline-transcription/` (Phase 2),
-`specs/003-fossify-style/` (the visual style of Phase 3) and `specs/004-fdroid-release/` (the F-Droid release of
-Phase 4); the
+`specs/003-fossify-style/` (the visual style of Phase 3), `specs/004-fdroid-release/` (the F-Droid release of
+Phase 4) and `specs/005-photo-indicator/` (the photo count in the meeting list); the
 constitution is `.specify/memory/constitution.md`.
 
 ## Build and test

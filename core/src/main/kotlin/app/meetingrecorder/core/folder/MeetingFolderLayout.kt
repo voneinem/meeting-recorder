@@ -44,6 +44,9 @@ public object MeetingFolderLayout {
     /** Path of a photo relative to the meeting folder, as written to `meeting.json`. */
     public fun photoPath(number: Int): String = "$PHOTOS_DIR/${photoFileName(number)}"
 
+    /** True when [name] is a photo file name as the writer creates it (`photo-NNN.jpg`, three or more digits). */
+    public fun isPhotoFileName(name: String): Boolean = photoName.matches(name)
+
     /** The number for the next photo, given the file names already in `photos/`. */
     public fun nextPhotoNumber(existingPhotoFileNames: Collection<String>): Int =
         (existingPhotoFileNames.mapNotNull { photoName.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0) + 1

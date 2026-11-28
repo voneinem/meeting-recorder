@@ -83,4 +83,17 @@ class MeetingFolderLayoutTest {
         assertTrue(MeetingFolderLayout.isMeetingFolder(listOf("transcript.json", "meeting.json")))
         assertTrue(MeetingFolderLayout.isMeetingFolder(listOf("audio.wav", "transcript.work.jsonl")))
     }
+
+    @Test
+    fun `photo file names follow the writer's naming rule`() {
+        assertTrue(MeetingFolderLayout.isPhotoFileName("photo-001.jpg"))
+        assertTrue(MeetingFolderLayout.isPhotoFileName("photo-1234.jpg"))
+        assertFalse(MeetingFolderLayout.isPhotoFileName("photo-01.jpg"))
+        assertFalse(MeetingFolderLayout.isPhotoFileName("photo-001.JPG"))
+        assertFalse(MeetingFolderLayout.isPhotoFileName("photo-001.jpg.part"))
+        assertFalse(MeetingFolderLayout.isPhotoFileName(".nomedia"))
+        assertFalse(MeetingFolderLayout.isPhotoFileName("photos/photo-001.jpg"))
+        assertFalse(MeetingFolderLayout.isPhotoFileName("notes.pdf"))
+        assertFalse(MeetingFolderLayout.isPhotoFileName(""))
+    }
 }

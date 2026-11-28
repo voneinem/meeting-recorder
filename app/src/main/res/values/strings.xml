@@ -56,6 +56,10 @@
     <string name="list_duration">Duration %1$s</string>
     <string name="list_recovered">Recovered</string>
     <string name="list_unreadable">Metadata unreadable</string>
+    <plurals name="list_photo_count">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
     <string name="settings_title">Settings</string>
     <string name="settings_consent_heading">Recording consent</string>
     <string name="settings_storage_heading">Storage folder</string>

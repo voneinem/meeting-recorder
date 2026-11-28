@@ -56,6 +56,10 @@
     <string name="list_duration">Dauer %1$s</string>
     <string name="list_recovered">Wiederhergestellt</string>
     <string name="list_unreadable">Metadaten nicht lesbar</string>
+    <plurals name="list_photo_count">
+        <item quantity="one">%1$d Foto</item>
+        <item quantity="other">%1$d Fotos</item>
+    </plurals>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_consent_heading">Einwilligung zur Aufnahme</string>
     <string name="settings_storage_heading">Speicherordner</string>
